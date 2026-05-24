@@ -1,0 +1,601 @@
+\documentclass{beamer}
+
+% --- Theme & Basic Setup ---
+\usetheme{Madrid}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{hyperref}
+\usetikzlibrary{positioning, arrows.meta, shapes, shapes.geometric, arrows}
+
+\graphicspath{{extension_results/figures/}{mywork/extension_results/figures/}}
+
+% --- Colors ---
+\definecolor{darkblue}{RGB}{25,25,112}
+\definecolor{midblue}{RGB}{65,105,225}
+\definecolor{lightblue}{RGB}{173,216,230}
+\definecolor{titleblue}{RGB}{30,60,180}
+\definecolor{headerblue}{RGB}{20,40,120}
+\definecolor{tealcustom}{RGB}{0,128,128}
+\definecolor{redcustom}{RGB}{180,30,30}
+\definecolor{graytext}{RGB}{120,120,120}
+\definecolor{greencustom}{RGB}{34,139,34}
+\definecolor{orangecustom}{RGB}{210,105,30}
+\definecolor{purplecustom}{RGB}{102,51,153}
+\definecolor{accentred}{RGB}{200,60,60}
+
+% --- Custom Footer ---
+\setbeamertemplate{footline}{
+  \hbox{%
+    \begin{beamercolorbox}[wd=.3\paperwidth,ht=2.5ex,dp=1ex,center]{author in head/foot}%
+      \insertshortauthor~(\insertshortinstitute)
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.40\paperwidth,ht=2.5ex,dp=1ex,center]{title in head/foot}%
+      \insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.3\paperwidth,ht=2.5ex,dp=1ex,right]{date in head/foot}%
+      \insertshortdate \hspace{3ex} \insertframenumber/\inserttotalframenumber \hspace{2ex}
+    \end{beamercolorbox}%
+  }
+}
+
+\setbeamercolor{author in head/foot}{bg=darkblue, fg=white}
+\setbeamercolor{title in head/foot}{bg=midblue, fg=white}
+\setbeamercolor{date in head/foot}{bg=lightblue, fg=black}
+
+% Bullets
+\setbeamertemplate{itemize item}{\color{midblue}\tiny$\blacksquare$}
+\setbeamertemplate{itemize subitem}{\color{tealcustom}\scriptsize$\square$}
+\setbeamertemplate{section in toc}{
+  \leavevmode\leftskip=0.4em
+  \tikz[baseline=(char.base)]\node[shape=circle,draw=midblue,fill=lightblue!35,inner sep=1.3pt](char){\textcolor{darkblue}{\scriptsize\textbf{\inserttocsectionnumber}}};
+  \hspace{0.6em}\textcolor{titleblue}{\textbf{\inserttocsection}}\par
+}
+\setbeamertemplate{subsection in toc}{
+  \leavevmode\leftskip=2.2em
+  \textcolor{tealcustom}{\scriptsize$\blacktriangleright$}\hspace{0.5em}\textcolor{tealcustom}{\inserttocsubsection}\par
+}
+
+% --- Title Info ---
+\title[Data Shapley: Equitable Valuation of Training Data]{Data Shapley: Using Cooperative Game Theory\\to Detect Bad Training Data in Machine Learning}
+\author{Abdul Basit}
+\institute[LUMS]{LUMS}
+\date{\today}
+
+\begin{document}
+
+% ------------------------------------------------------------
+\begin{frame}
+  \titlepage
+  \begin{center}
+        \begin{tikzpicture}
+        \draw[thick, blue!70!black] (-3.75,0) -- (-0.4,0);
+        \node[text=blue!70!black] at (0,0) {\texttt{><}};
+        \draw[thick, blue!70!black] (0.4,0) -- (3.75,0);
+        \draw[thick, blue!70!black] (-3.75,-0.4) -- (-0.4,-0.4);
+        \node[text=blue!70!black] at (0,-0.4) {\texttt{><}};
+        \draw[thick, blue!70!black] (0.4,-0.4) -- (3.75,-0.4);
+        \end{tikzpicture} \\
+  \textcolor{teal}{\small ECON 3302: Introduction to Cooperative Game Theory}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Presentation Roadmap}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Research Problem}
+
+% ------------------------------------------------------------
+\begin{frame}{Problem: Training Data Has Unequal Value}
+  \textbf{\textcolor{darkblue}{Machine learning models do not benefit equally from every training point.}}
+
+  \vspace{2mm}
+  \begin{center}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Point type} & \textbf{Effect} & \textbf{Desired value} \\
+    \midrule
+    Clean and representative & Improves test accuracy & Positive \\
+    Mislabeled or corrupted & Hurts the learned rule & Negative \\
+    Redundant duplicate & Adds little new information & Near zero \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{2mm}
+  \begin{block}{Central Question}
+  Can the Shapley value assign a fair data-quality score to each training point so that corrupted records are automatically detected and cleaning decisions improve model accuracy?
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{My Project Contribution}
+  \textbf{\textcolor{darkblue}{I extended the paper in two stages.}}
+
+  \vspace{2mm}
+  \begin{enumerate}
+    \item \textbf{Original project work:} applied Data Shapley to the UCI Breast Cancer dataset with controlled label corruption, KNN as the learning algorithm, TMC-Shapley valuation, and LOO/random baselines.
+    \item \textbf{Additional coding extension:} added a reproducible NumPy/sklearn implementation and new experiments for audit-based cleaning, convergence, repeated splits, model transfer, and source/provider valuation.
+  \end{enumerate}
+
+  \vspace{2mm}
+  \begin{alertblock}{Final Thesis}
+  Data Shapley is not only a theoretical fairness rule. In this experiment, it becomes a practical data-cleaning tool that identifies harmful records and tells us where limited manual review should be spent.
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{Game-Theoretic Model}
+
+% ------------------------------------------------------------
+\begin{frame}{Training Data as a Cooperative Game}
+  \textbf{\textcolor{darkblue}{Coalitional game with transferable utility}}
+
+  \vspace{2mm}
+  \begin{itemize}
+    \item \textbf{Players:} individual training records $i \in N$.
+    \item \textbf{Coalition:} subset $S \subseteq N$ used to train a model.
+    \item \textbf{Value function:} $v(S)$ equals test accuracy of the model trained only on $S$.
+    \item \textbf{Empty coalition:} $v(\emptyset)$ equals majority-class baseline accuracy.
+  \end{itemize}
+
+  \vspace{2mm}
+  \begin{center}
+  \begin{tikzpicture}[node distance=1.15cm, every node/.style={font=\small}]
+    \node[draw, rounded corners, fill=lightblue!35, minimum width=2.2cm, minimum height=.75cm] (data) {Coalition $S$};
+    \node[draw, rounded corners, fill=tealcustom!15, minimum width=2.2cm, minimum height=.75cm, right=of data] (train) {Train KNN};
+    \node[draw, rounded corners, fill=greencustom!15, minimum width=2.2cm, minimum height=.75cm, right=of train] (score) {$v(S)$ accuracy};
+    \draw[-{Latex}] (data) -- (train);
+    \draw[-{Latex}] (train) -- (score);
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{The Shapley Value}
+  \textbf{\textcolor{darkblue}{Each point is paid by its average marginal contribution.}}
+
+  \[
+  \phi_i(v) =
+  \sum_{S \subseteq N \setminus \{i\}}
+  \frac{|S|!(n-|S|-1)!}{n!}
+  \Big[v(S \cup \{i\}) - v(S)\Big]
+  \]
+
+  \vspace{1mm}
+  \begin{itemize}
+    \item If a point improves most coalitions, its value is positive.
+    \item If a mislabeled point hurts most coalitions, its value becomes negative.
+    \item The weighting averages over all possible insertion positions and orderings.
+  \end{itemize}
+
+  \vspace{2mm}
+  \begin{block}{Why This Fits Cooperative Game Theory}
+  The Shapley value is the unique allocation satisfying efficiency, symmetry, dummy player, and additivity. These axioms map naturally to fair data valuation.
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Why Approximation Is Needed}
+  Exact Shapley requires all $2^n$ coalitions.
+
+  \vspace{2mm}
+  For the project dataset:
+  \[
+  n = 455 \quad \Rightarrow \quad 2^{455} \approx 10^{137}
+  \]
+
+  \vspace{2mm}
+  \textbf{\textcolor{tealcustom}{Solution: Truncated Monte Carlo Shapley}}
+  \begin{enumerate}
+    \item Sample a random ordering of training points.
+    \item Add points one at a time.
+    \item Record each point's change in test accuracy.
+    \item Average marginal contributions over sampled orderings.
+    \item Stop early when the coalition's score is close to the full-data score.
+  \end{enumerate}
+\end{frame}
+
+% ============================================================
+\section{Original Project Work}
+
+% ------------------------------------------------------------
+\begin{frame}{Dataset and Corruption Setup}
+  \textbf{\textcolor{darkblue}{UCI Breast Cancer Wisconsin Diagnostic Dataset}}
+
+  \vspace{1mm}
+  \begin{center}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Property} & \textbf{Value} \\
+    \midrule
+    Samples & 569 \\
+    Features & 30 real-valued cell nucleus measurements \\
+    Classes & Malignant vs benign \\
+    Train/test split & 455 train / 114 test \\
+    Main corruption & 20\% label flips, 91 training labels \\
+    Model & KNN with $K=5$ \\
+    Baselines & Random removal and leave-one-out \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{1mm}
+  \textbf{\textcolor{orangecustom}{Interpretation:}} label flipping simulates diagnostic data-entry errors or incorrect annotations.
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Original Hypotheses}
+  \begin{block}{H1: Negative Values}
+  Corrupted points should receive lower or negative Shapley values.
+  \end{block}
+
+  \begin{block}{H2: Better Removal}
+  Removing low-Shapley points should improve accuracy more than random removal and be more reliable than LOO.
+  \end{block}
+
+  \begin{block}{H3: Corruption-Rate Stress Test}
+  Detection may degrade as the corruption rate becomes high because the clean signal becomes weaker.
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Original Result: Corrupted Points Get Negative Values}
+  \textbf{\textcolor{darkblue}{From the earlier notebook and final presentation}}
+
+  \vspace{2mm}
+  \begin{center}
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Data group} & \textbf{Count} & \textbf{Average Shapley value} \\
+    \midrule
+    Clean labels & 364 & \textcolor{greencustom}{$+0.0021$} \\
+    Corrupted labels & 91 & \textcolor{accentred}{$-0.0071$} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{2mm}
+  \begin{alertblock}{Finding}
+  The corrupted distribution shifted into negative territory. This supports the idea that mislabeled points create negative marginal contributions.
+  \end{alertblock}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Original Result: Removal Strategy Comparison}
+  \textbf{\textcolor{darkblue}{Bottom 20\% of training points removed}}
+
+  \vspace{1mm}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Strategy} & \textbf{Test accuracy} & \textbf{Improvement} & \textbf{Detection rate} \\
+    \midrule
+    Baseline, no removal & 88.60\% & -- & -- \\
+    Random removal & 87.72\% & \textcolor{accentred}{$-0.88$ pp} & 21.98\% \\
+    LOO removal & 96.49\% & \textcolor{greencustom}{$+7.89$ pp} & 29.67\% \\
+    \textbf{Shapley removal} & \textbf{96.49\%} & \textcolor{greencustom}{$+7.89$ pp} & \textbf{82.42\%} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{1mm}
+  \textbf{\textcolor{tealcustom}{Conclusion:}} Shapley was much better at finding the corrupted labels, even when LOO happened to match its accuracy after removal.
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Original Result: Corruption Rate Stress Test}
+  \textbf{\textcolor{darkblue}{Detection did not degrade. It improved with stronger corruption signal.}}
+
+  \vspace{1mm}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{ccccc}
+    \toprule
+    \textbf{Corruption} & \textbf{Baseline acc.} & \textbf{Shapley det.} & \textbf{Random det.} & \textbf{LOO det.} \\
+    \midrule
+    10\% & 88.60\% & \textbf{47.25\%} & 7.69\% & 20.88\% \\
+    20\% & 85.96\% & \textbf{79.12\%} & 17.58\% & 30.77\% \\
+    30\% & 77.19\% & \textbf{92.31\%} & 32.97\% & 45.05\% \\
+    40\% & 72.81\% & \textbf{96.70\%} & 43.96\% & 63.74\% \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{1mm}
+  \textbf{\textcolor{orangecustom}{Interpretation:}} more label corruption made harmful points more consistently damaging across sampled coalitions.
+\end{frame}
+
+% ============================================================
+\section{New Extension Work}
+
+% ------------------------------------------------------------
+\begin{frame}{What I Added After the First Version}
+  \textbf{\textcolor{darkblue}{New code and new experiments in \texttt{mywork/}.}}
+
+  \vspace{1mm}
+  \begin{itemize}
+    \item A TensorFlow-free TMC-Shapley implementation for KNN using NumPy and sklearn.
+    \item Precomputed test-train distances to make repeated coalition scoring practical.
+    \item Saved CSV and PNG artifacts for reproducibility.
+    \item Corrected convergence analysis that stores every sampled marginal vector.
+    \item New extensions: audit-based relabeling, repeated seeds, model transfer, and source-level Shapley.
+  \end{itemize}
+
+  \vspace{2mm}
+  \begin{block}{Why This Matters}
+  The extension moves the project from ``does Shapley identify bad points?'' to ``can Shapley guide a practical data-cleaning workflow under limited review budget?''
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{New Main Experiment: Shapley vs Baselines}
+  \textbf{\textcolor{darkblue}{20\% label corruption, 91-point audit budget, 120 TMC permutations}}
+
+  \vspace{1mm}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Method} & \textbf{Corrupt found} & \textbf{Precision} & \textbf{AUROC} & \textbf{Relabel acc.} \\
+    \midrule
+    \textbf{TMC-Shapley} & 71/91 & \textbf{78.02\%} & 0.9500 & \textbf{96.49\%} \\
+    LOO & 25/91 & 27.47\% & 0.5573 & 95.61\% \\
+    Loss score & 79/91 & 86.81\% & 0.9621 & 94.74\% \\
+    Random & 17.6/91 & 19.34\% & 0.4959 & 92.32\% \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{1mm}
+  \textbf{\textcolor{tealcustom}{Key point:}} Loss is a strong detector, but Shapley gives the best KNN accuracy after the selected labels are corrected.
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Visual Evidence: Value Distribution and Method Comparison}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \includegraphics[width=\linewidth]{main_shapley_distribution.png}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \includegraphics[width=\linewidth]{main_method_comparison.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Extension A: Budgeted Data Cleaning}
+  \textbf{\textcolor{darkblue}{Instead of deleting data, simulate manual audit and correction.}}
+
+  \vspace{1mm}
+  \begin{columns}[T]
+    \begin{column}{0.43\textwidth}
+      \scriptsize
+      \begin{tabular}{ccc}
+        \toprule
+        \textbf{Budget} & \textbf{Shapley} & \textbf{Random} \\
+        \midrule
+        0 & 90.35\% & 90.35\% \\
+        22 & 93.86\% & 90.91\% \\
+        45 & 94.74\% & 91.51\% \\
+        68 & 94.74\% & 91.58\% \\
+        91 & \textbf{96.49\%} & 92.28\% \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{2mm}
+      \small
+      Full 91-label audit closes the corrupted-data gap and surpasses the clean-label KNN baseline on this split.
+    \end{column}
+    \begin{column}{0.57\textwidth}
+      \includegraphics[width=\linewidth]{budgeted_cleaning_curve.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Extension B: Convergence and Stability}
+  \textbf{\textcolor{darkblue}{Detection improves as more random permutations are averaged.}}
+
+  \vspace{1mm}
+  \begin{columns}[T]
+    \begin{column}{0.43\textwidth}
+      \scriptsize
+      \begin{tabular}{cccc}
+        \toprule
+        \textbf{T} & \textbf{Prec.} & \textbf{AUC} & \textbf{$\rho$} \\
+        \midrule
+        5 & 67.03\% & 0.8499 & 0.5510 \\
+        20 & 71.43\% & 0.8879 & 0.7263 \\
+        80 & 73.63\% & 0.9356 & 0.9516 \\
+        120 & \textbf{78.02\%} & \textbf{0.9500} & 1.0000 \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{2mm}
+      \small
+      Even early checkpoints beat random, while rank stability improves steadily.
+    \end{column}
+    \begin{column}{0.57\textwidth}
+      \includegraphics[width=\linewidth]{convergence.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Extension C: Corruption-Type Robustness}
+  \textbf{\textcolor{darkblue}{Data Shapley is strongest when corruption changes the learning signal.}}
+
+  \vspace{2mm}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Corruption type} & \textbf{Baseline acc.} & \textbf{Removal acc.} & \textbf{Precision} & \textbf{AUROC} \\
+    \midrule
+    Label flip & 81.58\% & 97.37\% & \textbf{72.53\%} & \textbf{0.9254} \\
+    Feature noise & 96.49\% & 98.25\% & 13.19\% & 0.5847 \\
+    Outlier shift & 97.37\% & 98.25\% & 10.99\% & 0.6217 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{2mm}
+  \textbf{\textcolor{orangecustom}{Limitation:}} feature noise can be hard to identify because the label is still correct and KNN can sometimes ignore noisy far-away examples.
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Extension D: Repeated-Seed Robustness}
+  \textbf{\textcolor{darkblue}{Five independent train/test splits and corruption draws}}
+
+  \vspace{1mm}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Method} & \textbf{Mean precision} & \textbf{Std. dev.} & \textbf{Mean AUROC} \\
+    \midrule
+    \textbf{TMC-Shapley} & \textbf{69.23\%} & 4.40\% & \textbf{0.9037} \\
+    LOO & 29.23\% & 7.56\% & 0.5841 \\
+    Loss score & 87.47\% & 2.76\% & 0.9745 \\
+    Random & 19.92\% & 1.14\% & 0.4995 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{2mm}
+  \textbf{\textcolor{tealcustom}{Report claim:}} the Shapley effect is not a one-split accident; it remains far above random and LOO across repeated experiments.
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Extension E: Model-Transfer Validation}
+  \textbf{\textcolor{darkblue}{Use KNN-Shapley-selected corrections for other learners.}}
+
+  \vspace{1mm}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{llccc}
+    \toprule
+    \textbf{Model} & \textbf{Method} & \textbf{Corrupted acc.} & \textbf{Fixed acc.} & \textbf{Gain} \\
+    \midrule
+    KNN & TMC-Shapley & 90.35\% & \textbf{96.49\%} & +6.14 pp \\
+    KNN & LOO & 90.35\% & 95.61\% & +5.26 pp \\
+    Logistic & TMC-Shapley & 92.11\% & 94.74\% & +2.63 pp \\
+    Logistic & Loss & 92.11\% & \textbf{96.49\%} & +4.39 pp \\
+    Random forest & TMC-Shapley & 96.49\% & 96.49\% & +0.00 pp \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{1mm}
+  \textbf{\textcolor{graytext}{Interpretation:}} Shapley-selected cleaning transfers to logistic regression, but the strongest gains remain for the value-function model, KNN.
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Extension F: Source-Level Shapley}
+  \textbf{\textcolor{darkblue}{Players can be data sources, not only individual points.}}
+
+  \vspace{1mm}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \scriptsize
+      \begin{tabular}{cccc}
+        \toprule
+        \textbf{Source} & \textbf{Size} & \textbf{Corrupt} & \textbf{Value} \\
+        \midrule
+        \textbf{3} & 46 & \textbf{30} & \textcolor{accentred}{\textbf{-0.1043}} \\
+        8 & 45 & 2 & 0.0264 \\
+        2 & 46 & 2 & 0.0303 \\
+        1 & 46 & 2 & 0.0367 \\
+        7 & 45 & 2 & 0.0851 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \includegraphics[width=\linewidth]{source_level_shapley.png}
+    \end{column}
+  \end{columns}
+
+  \vspace{1mm}
+  \begin{alertblock}{Finding}
+  The intentionally bad provider is ranked as the lowest-valued source.
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{Conclusion}
+
+% ------------------------------------------------------------
+\begin{frame}{Final Summary}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Part} & \textbf{Main result} & \textbf{Contribution} \\
+    \midrule
+    Original H1 & Corrupted mean $\phi=-0.0071$ & Negative values flag harmful records \\
+    Original H2 & 82.42\% detection & Better corrupted-label detection than LOO/random \\
+    Original H3 & 96.70\% detection at 40\% corruption & Stronger corruption gave clearer signal \\
+    New main run & 71/91 corrupt labels found & Reproducible sklearn-only pipeline \\
+    Audit cleaning & 90.35\% to 96.49\% & Practical label-review workflow \\
+    Repeated seeds & 69.23\% mean precision & Robust beyond one split \\
+    Source Shapley & Bad source ranked lowest & Provider accountability extension \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{2mm}
+  \begin{block}{Takeaway}
+  Shapley values provide an axiomatically justified and empirically useful way to value training data, detect corrupted examples, and guide limited data-cleaning resources.
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Limitations and Future Work}
+  \textbf{\textcolor{darkblue}{Limitations}}
+  \begin{itemize}
+    \item TMC-Shapley still requires many model evaluations.
+    \item KNN-based Shapley values are most directly optimized for KNN.
+    \item Feature noise is harder to detect than label noise.
+    \item Small dataset results should be validated on larger real-world datasets.
+  \end{itemize}
+
+  \vspace{2mm}
+  \textbf{\textcolor{darkblue}{Future work}}
+  \begin{itemize}
+    \item Compare exact KNN-Shapley formulas with sampled TMC-Shapley.
+    \item Add confidence intervals for individual point values.
+    \item Test active learning: audit only points with low value and high uncertainty.
+    \item Extend source-level valuation to real multi-provider datasets.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Files Produced}
+  \small
+  \begin{itemize}
+    \item \texttt{mywork/Shapley\_Extension.ipynb}: report-facing experiment notebook.
+    \item \texttt{mywork/shapley\_extension\_experiments.py}: reproducible experiment code.
+    \item \texttt{mywork/extension\_results/}: CSVs and figures.
+    \item \texttt{mywork/final-final-presentation.tex}: this final deck.
+    \item \texttt{mywork/final-project-report-ieee.tex}: final IEEE-style written report.
+  \end{itemize}
+
+  \vspace{2mm}
+  \begin{center}
+    \textcolor{tealcustom}{\large Thank you}
+  \end{center}
+\end{frame}
+
+\end{document}
