@@ -1,9 +1,8 @@
-\documentclass[11pt,conference]{IEEEtran}
+\documentclass[conference]{IEEEtran}
 
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{array}
-\usepackage{anyfontsize}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{multirow}
@@ -15,7 +14,7 @@
 \usepackage{enumitem}
 % \setlist[enumerate,1]{label=\alph*., itemsep=\parsep}
 
-\graphicspath{{extension_results/figures/}{mywork/extension_results/figures/}}
+\graphicspath{{mywork/extension_results/figures/}}
 
 \newcommand{\dataset}{UCI Breast Cancer Wisconsin Diagnostic}
 \newcommand{\tmc}{TMC-Shapley}
@@ -36,7 +35,6 @@ Email: 26100381@lums.edu.pk
 }
 
 \begin{document}
-\fontsize{10.5pt}{12.5pt}\selectfont
 \maketitle
 
 \begin{abstract}
@@ -61,7 +59,7 @@ This question is particularly important in settings such as medical diagnosis, f
 
 This project is based on the Data Shapley framework proposed by Ghorbani and Zou~\cite{ghorbani2019data}. Their key idea is to define a cooperative game in which training examples are players and the value of a coalition is the performance of a model trained on that coalition. The Shapley value then measures the average marginal contribution of each training example across all possible coalitions. A harmful example receives a low or negative value because adding it to coalitions tends to reduce the model's performance.
 
-The project has two layers. First, I implemented the core paper idea in a controlled bad-data detection experiment using the \dataset{} dataset. This was the work represented in the original \texttt{Shapley\_Extension.ipynb} notebook and \texttt{final-presentation.tex}. Second, I added a new coding extension to make the project substantially stronger: a reproducible \tmc{} implementation, saved result artifacts, and new experiments that test whether Shapley values can guide practical data cleaning.
+The project has two layers. First, I implemented the core paper idea in a controlled bad-data detection experiment using the \dataset{} dataset. This was the work represented in the original \path{Shapley_Extension.ipynb} notebook and \path{final-presentation.tex}. Second, I added a new coding extension to make the project substantially stronger: a reproducible \tmc{} implementation, saved result artifacts, and new experiments that test whether Shapley values can guide practical data cleaning.
 
 \subsection{Contributions}
 
@@ -71,7 +69,7 @@ The final project contributions are:
     \item A cooperative-game formulation of training-data valuation on a real medical dataset.
     \item A controlled label-corruption experiment showing that corrupted examples receive negative Shapley values.
     \item A comparison of Shapley-based removal against random removal and leave-one-out.
-    \item A new TensorFlow-free \tmc{} implementation for \knn{} using precomputed distances, making the extension executable in the current environment.
+    \item A new TensorFlow-free \tmc{} implementation for \knn{} using precomputed distances, making the extension lightweight and reproducible with the packages actually needed for these experiments.
     \item A practical audit-budget experiment in which selected labels are corrected rather than simply removed.
     \item Robustness checks across corruption types, iteration counts, random seeds, and downstream models.
     \item A source-level Shapley extension in which players are groups of examples representing data providers.
@@ -79,7 +77,7 @@ The final project contributions are:
 
 \subsection{How This Report Should Be Read}
 
-The report deliberately separates two sets of results. The first set, called the \textit{original project work}, comes from the earlier notebook and presentation. Those experiments used the Data Shapley codebase and established the main story: mislabeled records tend to receive negative Shapley values, and removing low-Shapley records improves the classifier. The second set, called the \textit{new extension work}, was added afterward to make the project more complete and defensible. It uses the same scientific question but a cleaner, reproducible implementation that saves tables and figures. Some numerical values differ between the original and new sections because the experiments are separate runs with different random seeds, implementation details, and numbers of TMC permutations. This is not a contradiction; it is evidence that the same qualitative conclusion holds in more than one experimental setting.
+The report deliberately separates two sets of results. The first set, called the \textit{original project work}, comes from the earlier notebook and presentation. Those experiments used the Data Shapley codebase and established the main story: mislabeled records tend to receive negative Shapley values, and removing low-Shapley records improves the classifier. The second set, called the \textit{new extension work}, was added afterward to make the project more complete and defensible. It uses the same scientific question but a cleaner, reproducible implementation that saves tables and figures. Some numerical values differ between the original and new sections because the experiments are separate runs with different random seeds, implementation details, preprocessing choices, and numbers of TMC permutations. The original tables are included to document the work already completed in the notebook and presentation; the new extension tables are the primary reproducible evidence for the final report. The important point is that both sets of experiments support the same qualitative conclusion.
 
 The most important distinction is also methodological. The original project asked whether Shapley values can identify bad records. The new work asks whether those values can support a practical decision: with a limited review budget, which records should be audited and corrected first? This second question is closer to a real data-cleaning problem and is therefore the main extension of the paper.
 
@@ -246,7 +244,7 @@ The project uses several metrics because data valuation has more than one goal. 
 \captionof{table}{Evaluation Metrics Used in the Final Experiments}
 \label{tab:metrics}
 
-\begin{tabular}{lp{0.62\columnwidth}}
+\begin{tabular}{@{}p{0.27\columnwidth}p{0.68\columnwidth}@{}}
 \toprule
 \textbf{Metric} & \textbf{Meaning in this project} \\
 \midrule
@@ -265,7 +263,7 @@ Spearman $\rho$ & Rank stability of partial TMC estimates against the full run. 
 
 \section{Original Project Work}
 
-This section summarizes the earlier work already present in \texttt{Shapley\_Extension.ipynb} and \texttt{final-presentation.tex}.
+This section summarizes the earlier work already present in \path{Shapley_Extension.ipynb} and \path{final-presentation.tex}.
 
 \subsection{Original H1: Corrupted Points Receive Negative Values}
 
@@ -649,6 +647,22 @@ Based on the evidence, the strongest defensible claims are:
 
 The report does not claim that Shapley always beats every possible detector. In fact, the loss baseline has higher corrupted-label precision in the main new run. The more accurate claim is that Shapley gives a principled cooperative-game valuation and produces strong practical cleaning performance, especially compared with random and \loo{} baselines.
 
+\section{Threats to Validity}
+
+The conclusions are supported by controlled experiments, but it is important to state what could affect their interpretation.
+
+\subsection{Internal Validity}
+
+The corruption indices are generated synthetically, so the project can measure detection precision exactly. This is a strength for evaluation, but it also means the corruption mechanism is simpler than real annotation errors. To reduce internal-validity concerns, the report compares Shapley with random selection, \loo{}, and loss-based scoring, and it verifies that the random baseline behaves as expected under 20\% corruption.
+
+\subsection{External Validity}
+
+The dataset is a real medical benchmark, but it is still a small tabular dataset with 569 examples. Results on larger image, text, or multi-institution datasets may differ. The source-level experiment is therefore best interpreted as a proof of concept for provider accountability, not as a claim that the same numerical values would hold for every data-sharing setting.
+
+\subsection{Construct Validity}
+
+The value function in this project is \knn{} test accuracy. This is a clear and measurable utility, but it is not the only possible definition of data value. If the objective were AUROC, calibration, fairness, or robustness, the Shapley values could change. Therefore, the strongest claim is model-and-metric specific: the reported values measure contribution to the chosen \knn{} accuracy game.
+
 \section{Limitations}
 
 The project has several limitations:
@@ -674,11 +688,11 @@ Another important direction is uncertainty quantification. A single Shapley esti
 The final project files are organized as follows:
 
 \begin{itemize}
+    \item \texttt{final-project-report.tex}: this IEEE-style report source.
+    \item \texttt{final-project-report.pdf}: compiled report for submission.
+    \item \texttt{final-presentation.tex}: earlier presentation based on the original work.
+    \item \texttt{final-final-presentation.tex}: final combined presentation source.
     \item \texttt{mywork/Shapley\_Extension.ipynb}: final notebook that loads and explains the experiment artifacts.
-    \item \texttt{mywork/final-presentation.tex}: earlier presentation based on the original work.
-    \item \texttt{mywork/final-final-presentation.tex}: final combined presentation.
-    \item \texttt{mywork/final-project-report.tex}: article-format report.
-    \item \texttt{mywork/final-project-report-ieee.tex}: this IEEE-style report.
     \item \texttt{mywork/shapley\_extension\_experiments.py}: reproducible experiment code.
     \item \texttt{mywork/extension\_results/}: generated CSV tables and PNG figures.
 \end{itemize}
@@ -689,7 +703,7 @@ The new experiments can be regenerated with:
 \texttt{python mywork/shapley\_extension\_experiments.py}
 \end{center}
 
-The \texttt{.tex} file is written for the standard IEEE conference class and can be compiled in Overleaf or a local TeX installation that includes \texttt{IEEEtran}. The figures are referenced through the \texttt{extension\_results/figures/} directory, and the numerical tables are traceable to the CSV files in \texttt{extension\_results/}.
+The report is written for the standard IEEE conference class and can be compiled in Overleaf or a local TeX installation that includes \texttt{IEEEtran}. The numerical tables are traceable to the CSV files in \texttt{mywork/extension\_results/}, and the figures used in the report are stored in \texttt{mywork/extension\_results/figures/}.
 
 \section{Conclusion}
 
